@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <title>Дүкен ойыны</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; background: #f4f8fb; }
+    h1 { color: #2c3e50; }
+    #game { margin-top: 20px; }
+    .btn { padding: 10px 20px; margin: 10px; border: none; border-radius: 8px; background: #3498db; color: white; cursor: pointer; }
+    .btn:hover { background: #2980b9; }
+    #timer { font-size: 20px; color: #e74c3c; margin-top: 10px; }
+    #score { font-size: 20px; color: #27ae60; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>🛒 Дүкен ойыны</h1>
+  <p>Тауар сатып алып, жеңілдік пен ҚҚС-ты есепте!</p>
+  <div id="timer">⏳ Уақыт: 60 сек</div>
+  <div id="score">Ұпай: 0</div>
+  <div id="game">
+    <p id="question"></p>
+    <input type="number" id="answer" placeholder="Жауабыңды енгіз">
+    <button class="btn" onclick="checkAnswer()">Жауап беру</button>
+    <p id="feedback"></p>
+  </div>
+
+  <script>
+    let score = 0;
+    let timeLeft = 60;
+    let timerId;
+    let currentQuestion;
+    let level = 1;
+
+    const items = [
+      {name: "Телефон", price: 120000},
+      {name: "Ноутбук", price: 350000},
+      {name: "Құлаққап", price: 20000},
+      {name: "Спорт аяқ-киім", price: 50000},
+      {name: "Сөмке", price: 30000}
+    ];
+
+    function startGame() {
+      nextQuestion();
+      timerId = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timer").textContent = `⏳ Уақыт: ${timeLeft} сек`;
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          document.getElementById("feedback").textContent = "⏰ Уақытың бітіп қалды!";
+        }
+      }, 1000);
+    }
+
+    function nextQuestion() {
+      const item = items[Math.floor(Math.random() * items.length)];
+      let discount = (level === 1) ? 10 : (level === 2 ? 15 : 20);
+      let vat = (level === 1) ? 12 : (level === 2 ? 15 : 20);
+      let discountedPrice = item.price * (1 - discount / 100);
+      let finalPrice = discountedPrice * (1 + vat / 100);
+
+      currentQuestion = {
+        answer: Math.round(finalPrice),
+        text: `${item.name} бағасы ${item.price} ₸. Жеңілдік ${discount}%, ҚҚС ${vat}%. Қорытынды бағаны есепте?`
+      };
+
+      document.getElementById("question").textContent = currentQuestion.text;
+      document.getElementById("answer").value = "";
+      document.getElementById("feedback").textContent = "";
+    }
+
+    function checkAnswer() {
+      const userAnswer = parseInt(document.getElementById("answer").value);
+      if (userAnswer === currentQuestion.answer) {
+        score++;
+        document.getElementById("feedback").textContent = "✅ Дұрыс!";
+        document.getElementById("score").textContent = `Ұпай: ${score}`;
+        if (score % 5 === 0) {
+          level++;
+          document.getElementById("feedback").textContent = `🎉 Құттықтаймыз! Сіз ${level}-деңгейге өттіңіз!`;
+        }
+      } else {
+        document.getElementById("feedback").textContent = `❌ Қате. Дұрыс жауап: ${currentQuestion.answer}`;
+      }
+      nextQuestion();
+    }
+
+    startGame();
+  </script>
+</body>
+</html>
